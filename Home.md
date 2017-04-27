@@ -44,7 +44,7 @@ Elements are as follows:
 * compensation: how is the buoyancy force compensating for the gravity. 1 means the object is weightless, above 1 means it will naturally float (which is hopefully the case for your AUV)
 * origin: the XYZ coordinates of the center of buoyancy. This point is typically above the center of gravity in order to induce a keel effect
 * limit: the buoyancy force will begin to decrase if the robot approaches the water surface. The limit value set this minimum distance. A good approximation is to give the distance between the center and the top of the robot.
-* damping: the coefficients that are used to simulate hydrodynamic damping. 6 values are needed, the damping force will then be proportional to the velocity on each translation and rotation axis. 
+* damping: the coefficients that are used to simulate hydrodynamic damping. 6 values are needed, for the 6 drag coefficients on the translation and rotation axis.
 
 ## Thrusters and control  plugin
 
