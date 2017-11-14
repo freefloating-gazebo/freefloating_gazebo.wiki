@@ -77,12 +77,12 @@ The elements are used as follow:
 
 Once such a model is spawned in Gazebo, the following topics are published and subscribed to (in each robot namespace):
 * Published
- * state (nav_msgs/Odometry): ground truth odometry of any moving object. 
- * joint_states (sensor_msgs/JointState): joint states if any
- * thruster_use (std_msgs/Float32MultiArray): percentage of effort on each thruster
+  * state (nav_msgs/Odometry): ground truth odometry of any moving object. 
+  * joint_states (sensor_msgs/JointState): joint states if any
+  * thruster_use (std_msgs/Float32MultiArray): percentage of effort on each thruster
 * Subscribed
- * body_command (geometry_msgs/Wrench): wrench setpoint to apply to the body. The wrench is mapped to the thruster space, saturated and mapped back to the 3D space. Depending on the thruster configuration, some motions may not be applied
- * joint_command (sensor_msgs/JointState): effort setpoint for each joint (if any)
+  * body_command (geometry_msgs/Wrench): wrench setpoint to apply to the body. The wrench is mapped to the thruster space, saturated and mapped back to the 3D space. Depending on the thruster configuration, some motions may not be applied
+  * joint_command (sensor_msgs/JointState): effort setpoint for each joint (if any)
 
 # Higher-level control
 
