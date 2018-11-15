@@ -51,7 +51,7 @@ Elements are as follows:
 The freefloating_gazebo_control_plugin should be used in the robot model in order to simulate thrusters.
 In the current state of the simulation, only fixed thrusters can be simulated but steerable thrusters are being developped.
 
-The plugin is call in a classical way:
+The plugin is called in a classical way:
 
     <gazebo>
     <!-- Gazebo plugin listens to the body-->
@@ -73,6 +73,8 @@ The elements are used as follow:
 * thruster/map: for each thruster, the thruster control matrix is defined to map the thruster effort to the body wrench
 * thruster/effort: the maximum effort for this thruster
 
+Instead of the map, a name field including some link name may be given. In this case Gazebo will assume this is a thruster link, where the Z-axis is the thrust orientation.
+
 ## Spawning a AUV
 
 Once such a model is spawned in Gazebo, the following topics are published and subscribed to (in each robot namespace):
@@ -81,9 +83,30 @@ Once such a model is spawned in Gazebo, the following topics are published and s
   * joint_states (sensor_msgs/JointState): joint states if any
   * thruster_use (std_msgs/Float32MultiArray): percentage of effort on each thruster
 * Subscribed
-  * body_command (geometry_msgs/Wrench): wrench setpoint to apply to the body. The wrench is mapped to the thruster space, saturated and mapped back to the 3D space. Depending on the thruster configuration, some motions may not be applied
+  * thruster_command (sensor_msgs/JointState): Thrust setpoint (in Newton) for all thrusters. The effort field of the JointState message should be used.
   * joint_command (sensor_msgs/JointState): effort setpoint for each joint (if any)
 
 # Higher-level control
 
-As we can see, the simulation by itself only provided low-level control (wrench for the robot body, effort for the joints). The package also includes a basic PID control node for the body axis and the joints of the robot.
+As we can see, the simulation by itself only provided low-level control (wrench for the robot body, effort for the joints). The package also includes a basic PID control node for the body axis and the joints of the robot. It need a configuration file (as seen in the examples) containing the list of axis gains.
+* Published
+  * thruster_command (sensor_msgs/JointState): Thrust setpoint
+  * joint_command (sensor_msgs/JointState): effort setpoint for each joint (if any)
+
+* Subscribed
+  * state (nav_msgs/Odometry): ground truth odometry of any moving object. 
+  * joint_states (sensor_msgs/JointState): joint states if any
+  * body_position_setpoint (geometry_msgs/PoseStamped)
+  * body_velocity_setpoint (geometry_msgs/TwistStamped)
+  * body_wrench_setpoint (geometry_msgs/WrenchStamped)
+
+* Services to switch the control mode of some axes
+  * controllers/{joint,body}_{position,velocity,wrench}_control
+  * the request is the list of axis to be switched to this mode: 
+
+     `rosservice call controllers/body_position_control "axes: ['roll', 'pitch', 'z']"`
+
+* The overall control mode can be passed as `body_control`or `joint_control` to the PID node. Possible values are:
+  * for the body: position, velocity, effort
+    * depth (where roll and pitch are position-controlled to 0, z is position-controlled and x, y and yaw are velocity-controlled)
+  * for the joints: position, velocity, effort
