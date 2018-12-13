@@ -31,11 +31,34 @@ The main additions compared to a classical robot model lay in two fields
 
 ## Buoyancy and hydrodynamic damping
 
-Each link of the model can be added a buoyancy tag. It behaves more or less like the inertial> tag:
+Each link of the model can be added a buoyancy tag. It behaves more or less like the inertial> tag. The syntax was updated but the initial syntax is still parsed.
+The damping and added mass should be computed at the center of buoyancy, expressed in the link axis.
+Default damping is linear if left unspecified. 
 
+### Current syntax
+    <fluid>
+        <density>1</density>
+        <origin xyz= "0 0 0.04"/>
+        <buoyancy>
+            <compensation>1.01</compensation>    
+            <limit radius="0.01"/>
+        </buoyancy>
+        <hydrodynamics>
+            <damping xyz="50 100 60" rpy="50 50 50" type="linear"/>
+            <damping xyz="5 10 6" rpy="5 5 5" type="quadratic"/>
+            <added_mass>0 0 0 0 0
+                0 0 0 0 0 0
+                0 0 0 0 0 0
+                0 0 0 0 0 0
+                0 0 0 0 0 0
+                0 0 0 0 0 0</added_mass> 
+        </hydrodynamics>   
+    </fluid>
+
+### Old-style syntax
      <buoyancy>
         <compensation>1.01</compensation>
-        <origin xyz= "${X_cob} 0 0"/>
+        <origin xyz= "0 0 0.04"/>
         <limit radius=".5"/>
         <damping xyz="60 100 100" rpy="20 50 50"/>
     </buoyancy>
@@ -43,8 +66,9 @@ Each link of the model can be added a buoyancy tag. It behaves more or less like
 Elements are as follows:
 * compensation: how is the buoyancy force compensating for the gravity. 1 means the object is weightless, above 1 means it will naturally float (which is hopefully the case for your AUV)
 * origin: the XYZ coordinates of the center of buoyancy. This point is typically above the center of gravity in order to induce a keel effect
-* limit: the buoyancy force will begin to decrase if the robot approaches the water surface. The limit value set this minimum distance. A good approximation is to give the distance between the center and the top of the robot.
-* damping: the coefficients that are used to simulate hydrodynamic damping. 6 values are needed, for the 6 drag coefficients on the translation and rotation axis in the robot frame.
+* limit: the buoyancy force will begin to decrease if the robot approaches the water surface. The limit value set this minimum distance. A good approximation is to give the distance between the center and the top of the robot.
+* damping: the coefficients that are used to simulate hydrodynamic damping. 6 values are needed, for the 6 drag coefficients on the translation and rotation axis in the robot frame. Damping can be linear (default if unspecified) or quadratic
+* added mass: coefficients of the added mass matrix, expressed at the center of buoyancy in the link axis system
 
 ## Thrusters and control  plugin
 
@@ -73,7 +97,7 @@ The elements are used as follow:
 * thruster/map: for each thruster, the thruster control matrix is defined to map the thruster effort to the body wrench
 * thruster/effort: the maximum effort for this thruster
 
-Instead of the map, a name field including some link name may be given. In this case Gazebo will assume this is a thruster link, where the Z-axis is the thrust orientation.
+Instead of the map, a name field including some link name may be given. In this case the parser will assume this is a thruster link, where the Z-axis is the thrust orientation.
 
 ## Spawning a AUV
 
